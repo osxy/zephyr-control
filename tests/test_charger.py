@@ -509,6 +509,42 @@ async def test_panel_commands_and_last_session(
     assert hass_storage["zephyr_control.charger"]["data"][CID]["last_session"]["energy_kwh"] == 16.4
 
 
+async def test_a_later_date_holds_for_one_session(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """A date picked for a session goes with it: unplugged and plugged in again, the next session is
+    ready by the next moment of the time in the settings, and ZEPHYR is asked with that deadline."""
+    zephyr = Zephyr(hass, ALL)
+    peblar = Peblar(hass)
+    hass.states.async_set("sensor.zephyr_grid_headroom", "9000")
+    runner = await _setup(hass)
+    peblar.register()
+    first = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
+    zephyr.timeline = [{"start": (first + timedelta(minutes=15 * i)).isoformat(), "buy": 0.25} for i in range(4 * 24 * 3)]
+    assert runner.overview is not None
+    await runner.overview.async_refresh()
+
+    peblar.plug_in()
+    await _tick(hass, freezer)
+    later = (dt_util.now() + timedelta(days=2)).replace(hour=9, minute=45, second=0, microsecond=0)
+    await runner.async_set_goal(ready_by=later)
+    assert dt_util.parse_datetime(zephyr.requests[-1]["deadline"]) == later
+
+    hass.states.async_set("sensor.test_state", "no_ev_connected")
+    await _tick(hass, freezer)
+    assert runner.session is None and runner.state == "idle"
+    assert zephyr.cleared[-1] == "control_ev"  # the plan with the later date is gone in ZEPHYR too
+
+    asked = len(zephyr.requests)
+    peblar.plug_in()
+    await _tick(hass, freezer)
+    assert runner.session is not None
+    default = dt_util.as_utc(dt_util.now().replace(hour=7, minute=0, second=0, microsecond=0))
+    if default <= dt_util.utcnow():
+        default = dt_util.as_utc(dt_util.now().replace(hour=7, minute=0, second=0, microsecond=0) + timedelta(days=1))
+    assert runner.session.ready_by == default
+    assert len(zephyr.requests) == asked + 1
+    assert dt_util.parse_datetime(zephyr.requests[-1]["deadline"]) == default
+
+
 async def test_last_session_finishes_when_the_goal_is_reached(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
     Zephyr(hass, ALL)
     peblar = Peblar(hass)
