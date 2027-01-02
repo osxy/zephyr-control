@@ -232,3 +232,42 @@ async def test_candidates_and_the_button(hass: HomeAssistant, hass_ws_client: An
     assert (await client.receive_json())["error"]["code"] == "cannot_take_over"
     await client.send_json_auto_id({"type": "zephyr_control/take_over", "appliance_id": "01NOPE"})
     assert (await client.receive_json())["error"]["code"] == "unknown_appliance"
+
+
+async def test_a_samsung_appliance_is_taken_over_with_zephyrs_power_sensor(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import device_registry as dr
+    from homeassistant.helpers import entity_registry as er
+
+    from custom_components.zephyr_control.importer import appliance_data
+
+    brand = MockConfigEntry(domain="localthings", title="LocalThings")
+    brand.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=brand.entry_id, identifiers={("localthings", "test")})
+    for domain, key in (
+        ("button", "diagnosis_start"),
+        ("button", "start"),
+        ("binary_sensor", "remote_control"),
+        ("binary_sensor", "cycle_active"),
+        ("sensor", "power_watts"),
+    ):
+        er.async_get(hass).async_get_or_create(
+            domain, "localthings", key, suggested_object_id=f"test_{key}", config_entry=brand, device_id=device.id, translation_key=key
+        )
+    planned = {"appliance_id": "01TESTWM", "name": "Wasmachine", "kind": "washer", "device_id": device.id}
+    expected = {
+        "kind": "washer",
+        "zephyr_appliance": "01TESTWM",
+        "mode": "shadow",
+        "adapter": "localthings",
+        "device_id": device.id,
+        "start_entity": "button.test_start",
+        "ready_entity": "binary_sensor.test_remote_control",
+        "status_entity": "binary_sensor.test_cycle_active",
+        "power_entity": "sensor.test_power_watts",
+    }
+    assert appliance_data(hass, planned) == expected
+    # A power sensor set in ZEPHYR (a smart plug) goes before the appliance's own.
+    assert appliance_data(hass, {**planned, "power_entity": "sensor.test_plug_power"}) == {
+        **expected,
+        "power_entity": "sensor.test_plug_power",
+    }

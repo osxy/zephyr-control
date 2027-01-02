@@ -482,3 +482,30 @@ async def test_shadow_mode_for_all_starts_nothing(hass: HomeAssistant, hass_stor
     _fire(hass, "Wasmachine")
     await hass.async_block_till_done()
     assert runner.state == "shadow" and not turn_on
+
+
+async def test_samsung_presses_start_with_smart_control_on(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    Zephyr(hass)
+    hass.states.async_set("button.test_start", "unknown")
+    hass.states.async_set("binary_sensor.test_smart_control", "off")
+    hass.states.async_set("binary_sensor.test_running", "off")
+    data = {
+        "kind": "washer",
+        "adapter": "localthings",
+        "zephyr_appliance": "Wasmachine",
+        "device_id": "test-device",
+        "start_entity": "button.test_start",
+        "ready_entity": "binary_sensor.test_smart_control",
+        "status_entity": "binary_sensor.test_running",
+    }
+    runner = await _setup(hass, data)
+    press = async_mock_service(hass, "button", "press")
+    _fire(hass, "Wasmachine")
+    await hass.async_block_till_done()
+    assert runner.reason == "remote_start_off" and not press
+    hass.states.async_set("binary_sensor.test_smart_control", "on")
+    await _later(hass, freezer, timedelta(seconds=30))
+    assert [c.data["entity_id"] for c in press] == ["button.test_start"] and runner.state == "starting"
+    hass.states.async_set("binary_sensor.test_running", "on")
+    await _later(hass, freezer, timedelta(seconds=15))
+    assert runner.state == "running"

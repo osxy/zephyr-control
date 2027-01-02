@@ -326,3 +326,47 @@ async def test_a_miele_lan_appliance_gets_its_entities_suggested(hass: HomeAssis
     }
     result = await flows.async_configure(result["flow_id"], suggested)
     assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_a_samsung_appliance_gets_its_entities_suggested(hass: HomeAssistant) -> None:
+    brand = MockConfigEntry(domain="localthings")
+    brand.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=brand.entry_id, identifiers={("localthings", "test")})
+    registry = er.async_get(hass)
+    # The entity ids are in Home Assistant's language; other start buttons come first.
+    for domain, key, object_id in (
+        ("button", "diagnosis_start", "wasmachine_diagnose_starten"),
+        ("button", "freeze_wash_start", "wasmachine_start_freeze_wash"),
+        ("button", "start", "wasmachine_starten"),
+        ("button", "pause", "wasmachine_pauze"),
+        ("binary_sensor", "power_state", "wasmachine_remote_control_start"),
+        ("binary_sensor", "remote_control", "wasmachine_slimme_bediening"),
+        ("binary_sensor", "cycle_active", "wasmachine_actief"),
+        ("sensor", "power_energy_kwh", "wasmachine_power_watts"),
+        ("sensor", "power_watts", "wasmachine_vermogen"),
+        ("sensor", "completion_minutes", "wasmachine_resterend"),
+    ):
+        registry.async_get_or_create(
+            domain,
+            "localthings",
+            f"localthings_test_{key}",
+            suggested_object_id=object_id,
+            config_entry=brand,
+            device_id=device.id,
+            translation_key=key,
+        )
+    entry = _entry(hass)
+    await _setup(hass, entry)
+    flows = hass.config_entries.subentries
+    result = await flows.async_init((entry.entry_id, SUBENTRY_APPLIANCE), context={"source": "user"})
+    result = await flows.async_configure(result["flow_id"], {"name": "Wasmachine", "kind": "washer", "adapter": "localthings"})
+    result = await flows.async_configure(result["flow_id"], {"zephyr_appliance": "Wasmachine", "device_id": device.id})
+    suggested = {str(k): k.description["suggested_value"] for k in result["data_schema"].schema if k.description}
+    assert suggested == {
+        "start_entity": "button.wasmachine_starten",
+        "ready_entity": "binary_sensor.wasmachine_slimme_bediening",
+        "status_entity": "binary_sensor.wasmachine_actief",
+        "power_entity": "sensor.wasmachine_vermogen",
+    }
+    result = await flows.async_configure(result["flow_id"], suggested)
+    assert result["type"] is FlowResultType.CREATE_ENTRY

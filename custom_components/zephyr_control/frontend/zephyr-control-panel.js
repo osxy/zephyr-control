@@ -940,7 +940,8 @@ var ut = {
 					electrolux: "Electrolux / AEG",
 					homeconnect_ws: "Home Connect Local",
 					miele_lan: "Miele@LAN",
-					lg_thinq: "LG ThinQ"
+					lg_thinq: "LG ThinQ",
+					localthings: "Samsung"
 				},
 				mode: {
 					control: "Sturen",
@@ -1624,7 +1625,8 @@ var ut = {
 					electrolux: "Electrolux / AEG",
 					homeconnect_ws: "Home Connect Local",
 					miele_lan: "Miele@LAN",
-					lg_thinq: "LG ThinQ"
+					lg_thinq: "LG ThinQ",
+					localthings: "Samsung"
 				},
 				mode: {
 					control: "Control",
@@ -2396,7 +2398,7 @@ I([C({ attribute: !1 })], Et.prototype, "hass", void 0), I([C({ attribute: !1 })
 	reflect: !0
 })], Et.prototype, "dark", void 0), Et = I([k("zephyr-control-log")], Et);
 // src/build.ts
-var Dt = "zephyr-control-build:92ac746c7c5f", Ot = Dt.slice(21);
+var Dt = "zephyr-control-build:334140a6754c", Ot = Dt.slice(21);
 function kt(e, t = Ot) {
 	return !!e && t !== "dev" && e !== t;
 }

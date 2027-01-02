@@ -17,8 +17,8 @@ appliances without a brand device or a plug.
 Planned appliances (``zephyr.get_appliances``, with their entities since ZEPHYR 0.8.57x) become
 appliances in Control, in mode *shadow*:
 
-- a brand device (the HA device of its power sensor belongs to Home Connect, Miele, Electrolux or
-  LG ThinQ): that adapter, with the entities Control finds on the device as when adding one;
+- a brand device (the HA device of its power sensor belongs to Home Connect, Miele, Electrolux,
+  LG ThinQ or LocalThings): that adapter, with the entities Control finds on the device as when adding one;
 - else a plug (a switch and a power sensor): the adapter *plug*;
 - else nothing (Control could not start it).
 """
@@ -62,6 +62,7 @@ from .const import (
     IMPORTED_STORAGE_KEY,
     KINDS,
     LG_THINQ,
+    LOCALTHINGS,
     LOGGER,
     MIELE,
     MIELE_LAN,
@@ -176,6 +177,7 @@ _BRANDS: dict[str, str] = {
     MIELE_LAN: MIELE_LAN,
     "electrolux": ELECTROLUX,
     "lg_thinq": LG_THINQ,
+    LOCALTHINGS: LOCALTHINGS,
 }
 """The integration of a brand device → Control's adapter for it."""
 
@@ -197,8 +199,8 @@ def appliance_data(hass: HomeAssistant, appliance: dict[str, Any]) -> dict[str, 
         for entry_id in device.config_entries:
             config_entry = hass.config_entries.async_get_entry(entry_id)
             adapter = _BRANDS.get(config_entry.domain) if config_entry is not None else None
-            if adapter is not None:
-                candidates.append({**base, CONF_ADAPTER: adapter, CONF_DEVICE: device.id, **_suggest(hass, adapter, device.id)})
+            if adapter is not None:  # ZEPHYR's own power sensor goes before the one of the brand
+                candidates.append({**_suggest(hass, adapter, device.id), **base, CONF_ADAPTER: adapter, CONF_DEVICE: device.id})
     if isinstance(switch, str):
         candidates.append({**base, CONF_ADAPTER: PLUG, CONF_SWITCH: switch})
     for data in candidates:

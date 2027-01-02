@@ -166,6 +166,7 @@ from .const import (
     HOME_CONNECT_LOCAL,
     KINDS,
     LG_THINQ,
+    LOCALTHINGS,
     MIELE,
     MIELE_LAN,
     MODE_CONTROL,
@@ -255,6 +256,17 @@ _HINTS: dict[str, dict[str, tuple[str, tuple[str, ...]]]] = {
         CONF_START: ("button", ("operation",)),
         CONF_READY: ("binary_sensor", ("remote_start", "remote_control")),
         CONF_DOOR: ("binary_sensor", ("door",)),
+    },
+}
+
+# LocalThings (Samsung): the whole translation key, never a word in an id. It also has buttons such as *Start diagnosis*
+# and *Start Freeze Wash*, and its entity ids follow Home Assistant's language.
+_EXACT_KEYS: dict[str, dict[str, tuple[str, str]]] = {
+    LOCALTHINGS: {
+        CONF_START: ("button", "start"),
+        CONF_READY: ("binary_sensor", "remote_control"),
+        CONF_STATUS: ("binary_sensor", "cycle_active"),
+        CONF_POWER: ("sensor", "power_watts"),
     },
 }
 
@@ -386,6 +398,11 @@ def _suggest(hass: HomeAssistant, adapter: str, device_id: str | None) -> dict[s
             if e.domain == domain and e.disabled_by is None and any(w in text for w in words):
                 found[key] = e.entity_id
                 break
+    for key, (domain, translation_key) in _EXACT_KEYS.get(adapter, {}).items():
+        for e in entries:
+            if e.domain == domain and e.disabled_by is None and e.translation_key == translation_key:
+                found[key] = e.entity_id
+                break
     return found
 
 
@@ -431,6 +448,13 @@ def _entity_fields(hass: HomeAssistant, adapter: str, values: dict[str, Any]) ->
             _opt(CONF_DOOR, values): _entity([], include=_device_entities(hass, device, "binary_sensor")),
             _req(CONF_POWER, values): _entity(["sensor"], "power"),
             _opt(CONF_DURATION, values): _entity(["sensor"]),
+        }
+    if adapter == LOCALTHINGS:
+        return {
+            _req(CONF_START, values): _entity([], include=_device_entities(hass, device, "button")),
+            _opt(CONF_READY, values): _entity([], include=_device_entities(hass, device, "binary_sensor")),
+            _opt(CONF_STATUS, values): _entity([], include=_device_entities(hass, device, "binary_sensor")),
+            **power,
         }
     if adapter == PLUG:
         return {

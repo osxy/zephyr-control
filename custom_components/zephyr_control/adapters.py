@@ -23,6 +23,9 @@ entities, as documented on home-assistant.io), never its code.
   ``delayed_start`` depending on the version) or the power sensor.
 - **Miele@LAN** (HACS, ``miele_lan``): presses the appliance's *Start* button, like Miele's own
   integration; ready = *Mobile start* on and the door closed; runs = the power sensor.
+- **LocalThings** (HACS, ``localthings``; Samsung over the local network): presses the appliance's
+  *Start* button; ready = *Smart Control* on and the button available (it has no door sensor for
+  washers, dryers and dishwashers); runs = its *Running* sensor or the power sensor.
 - **Smart plug**: switches the plug on (the appliance starts by itself when it gets power); runs =
   the power sensor.
 - **Generic**: the user's own entities (a button, switch or script to start; optionally a ready
@@ -37,7 +40,7 @@ from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UN
 from homeassistant.core import HomeAssistant
 
 from .appliances import Appliance
-from .const import ELECTROLUX, GENERIC, HOME_CONNECT, HOME_CONNECT_LOCAL, LG_THINQ, MIELE, MIELE_LAN, PLUG
+from .const import ELECTROLUX, GENERIC, HOME_CONNECT, HOME_CONNECT_LOCAL, LG_THINQ, LOCALTHINGS, MIELE, MIELE_LAN, PLUG
 
 NOT_READY_UNAVAILABLE: Final = "unavailable"
 NOT_READY_REMOTE_START_OFF: Final = "remote_start_off"
@@ -242,6 +245,10 @@ class GenericAdapter(Adapter):
         return None
 
 
+class LocalThingsAdapter(GenericAdapter):
+    """Samsung: a start button and a running binary_sensor, like the generic one, but found on its device."""
+
+
 ADAPTER_CLASSES: Final[dict[str, type[Adapter]]] = {
     HOME_CONNECT: HomeConnectAdapter,
     HOME_CONNECT_LOCAL: HomeConnectLocalAdapter,
@@ -249,6 +256,7 @@ ADAPTER_CLASSES: Final[dict[str, type[Adapter]]] = {
     MIELE_LAN: MieleLanAdapter,
     ELECTROLUX: ElectroluxAdapter,
     LG_THINQ: LgThinqAdapter,
+    LOCALTHINGS: LocalThingsAdapter,
     PLUG: PlugAdapter,
     GENERIC: GenericAdapter,
 }

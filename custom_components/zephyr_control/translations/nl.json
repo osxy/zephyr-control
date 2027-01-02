@@ -274,8 +274,8 @@
             "running_w": "Boven dit vermogen telt het apparaat als draaiend.",
             "confirm_within": "Draait hij niet binnen deze tijd na de start, dan krijg je een melding.",
             "start_grace": "Is het apparaat op de geplande start niet klaar (deur open, op afstand starten uit), dan blijft Control het zo lang proberen.",
-            "start_entity": "Miele: de Start-knop van het apparaat. Generiek: een knop, schakelaar of script die het apparaat start.",
-            "ready_entity": "Aan als het apparaat op afstand gestart mag worden (Home Connect: Remote start; Miele: Mobiel starten). Control wacht hierop.",
+            "start_entity": "Miele en Samsung: de Start-knop van het apparaat. Generiek: een knop, schakelaar of script die het apparaat start.",
+            "ready_entity": "Aan als het apparaat op afstand gestart mag worden (Home Connect: Remote start; Miele: Mobiel starten; Samsung: Smart Control). Control wacht hierop.",
             "door_entity": "Control start niet zolang de deur open is.",
             "status_entity": "Home Connect: Operation state. Generiek: een binaire sensor die aan is zolang het apparaat draait. Bevestigt de start, net als de vermogenssensor.",
             "auto_plan": "Zodra je op afstand starten aanzet (en de deur dicht is), plant Control de run zelf: niet vóór de tijd hieronder en klaar om Klaar om. Je hoeft niets in het paneel te kiezen. Annuleer je het plan, dan plant hij pas weer als hij opnieuw klaarstaat.",
@@ -315,8 +315,8 @@
             "running_w": "Boven dit vermogen telt het apparaat als draaiend.",
             "confirm_within": "Draait hij niet binnen deze tijd na de start, dan krijg je een melding.",
             "start_grace": "Is het apparaat op de geplande start niet klaar (deur open, op afstand starten uit), dan blijft Control het zo lang proberen.",
-            "start_entity": "Miele: de Start-knop van het apparaat. Generiek: een knop, schakelaar of script die het apparaat start.",
-            "ready_entity": "Aan als het apparaat op afstand gestart mag worden (Home Connect: Remote start; Miele: Mobiel starten). Control wacht hierop.",
+            "start_entity": "Miele en Samsung: de Start-knop van het apparaat. Generiek: een knop, schakelaar of script die het apparaat start.",
+            "ready_entity": "Aan als het apparaat op afstand gestart mag worden (Home Connect: Remote start; Miele: Mobiel starten; Samsung: Smart Control). Control wacht hierop.",
             "door_entity": "Control start niet zolang de deur open is.",
             "status_entity": "Home Connect: Operation state. Generiek: een binaire sensor die aan is zolang het apparaat draait. Bevestigt de start, net als de vermogenssensor.",
             "auto_plan": "Zodra je op afstand starten aanzet (en de deur dicht is), plant Control de run zelf: niet vóór de tijd hieronder en klaar om Klaar om. Je hoeft niets in het paneel te kiezen. Annuleer je het plan, dan plant hij pas weer als hij opnieuw klaarstaat.",
@@ -337,8 +337,8 @@
             "duration_entity": "Programmaduur"
           },
           "data_description": {
-            "start_entity": "Miele: de Start-knop van het apparaat. Generiek: een knop, schakelaar of script die het apparaat start.",
-            "ready_entity": "Aan als het apparaat op afstand gestart mag worden (Home Connect: Remote start; Miele: Mobiel starten). Control wacht hierop.",
+            "start_entity": "Miele en Samsung: de Start-knop van het apparaat. Generiek: een knop, schakelaar of script die het apparaat start.",
+            "ready_entity": "Aan als het apparaat op afstand gestart mag worden (Home Connect: Remote start; Miele: Mobiel starten; Samsung: Smart Control). Control wacht hierop.",
             "door_entity": "Control start niet zolang de deur open is.",
             "status_entity": "Home Connect: Operation state. Generiek: een binaire sensor die aan is zolang het apparaat draait. Bevestigt de start, net als de vermogenssensor.",
             "power_entity": "Om te bevestigen dat het apparaat na een start echt draait. Optioneel bij een merk-integratie.",
@@ -1063,6 +1063,7 @@
         "homeconnect_ws": "Home Connect Local / Direct (Bosch, Siemens, Neff; lokaal)",
         "miele_lan": "Miele@LAN (lokaal)",
         "lg_thinq": "LG ThinQ",
+        "localthings": "Samsung (LocalThings, lokaal)",
         "plug": "Slimme stekker",
         "generic": "Andere integratie (kies de entiteiten)"
       }

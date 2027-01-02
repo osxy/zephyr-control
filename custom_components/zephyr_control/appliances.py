@@ -46,6 +46,7 @@ from .const import (
     GENERIC,
     KINDS,
     LG_THINQ,
+    LOCALTHINGS,
     LOGGER,
     MIELE,
     MIELE_LAN,
@@ -188,7 +189,7 @@ def validate(data: dict[str, Any]) -> None:
         raise ApplianceConfigError("plug_entities_required")
     if data.get(CONF_AUTO_PLAN) and not data.get(CONF_READY):
         raise ApplianceConfigError("auto_plan_needs_ready")  # only *remote start on* tells that it is loaded
-    if adapter in (MIELE, MIELE_LAN, ELECTROLUX, LG_THINQ, GENERIC) and not data.get(CONF_START):
+    if adapter in (MIELE, MIELE_LAN, ELECTROLUX, LG_THINQ, LOCALTHINGS, GENERIC) and not data.get(CONF_START):
         raise ApplianceConfigError("start_entity_required")
     if adapter == LG_THINQ and not data.get(CONF_POWER):
         # Its one button starts and pauses: Control must see that the appliance stands still.
